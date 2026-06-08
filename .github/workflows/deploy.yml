@@ -1,0 +1,28 @@
+name: Books API CI/CD
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Login to ACR
+      uses: azure/docker-login@v1
+      with:
+        login-server: acrbooksapi25421.azurecr.io
+        username: ${{ secrets.ACR_USERNAME }}
+        password: ${{ secrets.ACR_PASSWORD }}
+
+    - name: Build Docker image
+      run: |
+        docker build -t acrbooksapi25421.azurecr.io/books-api:${{ github.sha }} .
+
+    - name: Push Docker image
+      run: |
+        docker push acrbooksapi25421.azurecr.io/books-api:${{ github.sha }}
